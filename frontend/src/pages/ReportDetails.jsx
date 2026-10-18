@@ -1,0 +1,222 @@
+import { useParams, useNavigate } from 'react-router-dom';
+import { useReports } from '../context/ReportContext';
+import { 
+  ArrowLeft, 
+  MessageSquare, 
+  Check, 
+  Info, 
+  Globe, 
+  Calendar,
+  AlertTriangle,
+  HelpCircle,
+  FileText
+} from 'lucide-react';
+
+const ReportDetails = () => {
+  const { reportId } = useParams();
+  const { reports } = useReports();
+  const navigate = useNavigate();
+
+  // Find active report or default to the main comprehensive one
+  const report = reports.find(r => r.id === reportId) || reports[0];
+
+  const getStatusBadgeStyle = (status) => {
+    switch (status) {
+      case 'NORMAL':
+        return 'bg-emerald-50 text-emerald-600 border-emerald-100';
+      case 'BORDERLINE':
+        return 'bg-amber-50 text-amber-600 border-amber-100';
+      case 'ABNORMAL':
+        return 'bg-rose-50 text-rose-600 border-rose-100';
+      default:
+        return 'bg-slate-50 text-slate-500 border-slate-100';
+    }
+  };
+
+  const getStatusLabelText = (status) => {
+    return status;
+  };
+
+  // Pre-load default detailed summary if not present in mock report
+  const summary = report.summary || {
+    about: `This report details the findings from your clinical assessment of ${report.title}. It checks functional margins, cellular structures, and evaluates potential indicators for custom preventive health plans.`,
+    findings: [
+      { name: 'Primary Metric', value: 'Within bounds', status: 'NORMAL', desc: 'All indicators are within standard biological guidelines.' },
+      { name: 'Secondary Metric', value: 'Mild variance', status: 'BORDERLINE', desc: 'Slightly outside the typical target values. Normal variation expected.' }
+    ],
+    simpleExplanation: `Your ${report.title} results look overall stable. There are minor variances that do not pose an emergency, but are good to discuss during your next doctor consultation.`,
+    nextSteps: [
+      'Maintain standard healthy hydration and sleep protocols.',
+      'Log any localized symptoms in your health diary.',
+      'Share this report summary link with your doctor.'
+    ]
+  };
+
+  return (
+    <div className="space-y-6 max-w-4xl mx-auto">
+      {/* Back to dashboard breadcrumb */}
+      <div className="flex items-center">
+        <button
+          onClick={() => navigate('/dashboard')}
+          className="inline-flex items-center gap-2 text-slate-500 hover:text-primary transition-colors font-semibold text-sm cursor-pointer"
+        >
+          <ArrowLeft className="w-4.5 h-4.5" />
+          <span>Back to Analysis</span>
+        </button>
+      </div>
+
+      {/* Main Report Container Card (Page 7 design structure) */}
+      <div className="bg-white rounded-3xl border border-slate-100 overflow-hidden shadow-sm">
+        
+        {/* Report Overview Panel (Page 7 top info row) */}
+        <div className="p-6 md:p-8 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-primary-bg text-primary border border-primary/10 flex items-center justify-center shrink-0">
+              <FileText className="w-6 h-6" />
+            </div>
+            <div>
+              <h1 className="font-display font-extrabold text-2xl text-brand-dark tracking-tight">
+                {report.title}
+              </h1>
+              <div className="flex flex-wrap items-center gap-3 mt-1.5 text-xs font-semibold text-slate-400">
+                <span className="flex items-center gap-1">
+                  <Calendar className="w-3.5 h-3.5 text-slate-350" />
+                  <span>{report.date}</span>
+                </span>
+                <span className="w-1 h-1 rounded-full bg-slate-300"></span>
+                <span className="flex items-center gap-1">
+                  <Globe className="w-3.5 h-3.5 text-slate-350" />
+                  <span>{report.lang}</span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="inline-flex items-center gap-1.5 py-1.5 px-3.5 bg-primary-bg border border-primary/15 text-primary rounded-xl text-xs font-extrabold shadow-sm select-none">
+            <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+            <span>Analyzed in {report.lang.replace(/^[a-z]{2}\s/, '')}</span>
+          </div>
+        </div>
+
+        {/* AI Interpretation Header Block (Page 7 teal bar) */}
+        <div className="bg-primary px-6 py-4 text-white flex items-center justify-between shadow-sm shadow-primary/10">
+          <div className="flex items-center gap-3">
+            <div className="w-6 h-6 rounded-lg bg-white/10 flex items-center justify-center text-white shrink-0">
+              <Info className="w-3.5 h-3.5" />
+            </div>
+            <div>
+              <h2 className="font-display font-bold text-sm">AI Clinical Analysis</h2>
+              <p className="text-[10px] text-white/70">Generated by ClinQuery Intelligence v2.4</p>
+            </div>
+          </div>
+          <HelpCircle className="w-5 h-5 text-white/50 cursor-help" title="Interpretation based on medical models" />
+        </div>
+
+        {/* Card Body content */}
+        <div className="p-6 md:p-8 space-y-8">
+          
+          {/* Section 1: What this report is about (Page 7 section) */}
+          <div className="space-y-3">
+            <h3 className="text-xs font-extrabold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+              <Info className="w-4.5 h-4.5 text-primary" />
+              <span>What this report is about</span>
+            </h3>
+            <div className="p-5 bg-slate-50/70 border border-slate-100 rounded-2xl">
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
+                {summary.about}
+              </p>
+            </div>
+          </div>
+
+          {/* Section 2: Key Findings (Page 7 key findings rows) */}
+          <div className="space-y-4">
+            <h3 className="text-xs font-extrabold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+              <AlertTriangle className="w-4.5 h-4.5 text-primary" />
+              <span>Key Findings</span>
+            </h3>
+            
+            <div className="space-y-3">
+              {summary.findings.map((finding, idx) => (
+                <div 
+                  key={idx} 
+                  className="p-5 border border-slate-100 hover:border-slate-200 bg-white rounded-2xl flex flex-col md:flex-row md:items-start justify-between gap-3 transition-colors shadow-sm"
+                >
+                  <div className="space-y-1.5 max-w-xl">
+                    <div className="flex items-center gap-2">
+                      <span className="font-display font-bold text-sm text-slate-800">{finding.name}</span>
+                      <span className="text-xs font-medium text-slate-400">—</span>
+                      <span className="text-xs font-bold text-slate-600">{finding.value}</span>
+                    </div>
+                    <p className="text-xs text-slate-500 leading-relaxed font-medium">
+                      {finding.desc}
+                    </p>
+                  </div>
+                  
+                  <span className={`inline-flex items-center justify-center font-extrabold text-[10px] py-1 px-3 border rounded-lg md:self-start shrink-0 tracking-wider shadow-sm select-none ${getStatusBadgeStyle(finding.status)}`}>
+                    {getStatusLabelText(finding.status)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Section 3: Simple language translation (Page 7 quotes card) */}
+          <div className="space-y-3">
+            <h3 className="text-xs font-extrabold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+              <HelpCircle className="w-4.5 h-4.5 text-primary" />
+              <span>What this means in simple language</span>
+            </h3>
+            
+            <div className="bg-emerald-50/30 border border-emerald-100 rounded-2xl p-6 relative">
+              <span className="absolute -top-3 left-6 px-3 bg-emerald-50 border border-emerald-100 rounded-full text-[9px] font-extrabold text-emerald-700 uppercase tracking-widest shadow-sm select-none">
+                SIMPLIFIED TRANSLATION
+              </span>
+              <blockquote className="italic text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
+                "{summary.simpleExplanation}"
+              </blockquote>
+            </div>
+          </div>
+
+          {/* Section 4: Suggested Next Steps (Page 7 next steps layout) */}
+          <div className="space-y-4">
+            <h3 className="text-xs font-extrabold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+              <Check className="w-4.5 h-4.5 text-primary" />
+              <span>Suggested Next Steps</span>
+            </h3>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {summary.nextSteps.map((step, idx) => (
+                <div key={idx} className="flex gap-4 p-4 border border-slate-50 bg-slate-50/50 rounded-2xl shadow-sm">
+                  <div className="w-8 h-8 rounded-full bg-primary text-white font-extrabold text-xs flex items-center justify-center shrink-0 shadow-md shadow-primary/15">
+                    {idx + 1}
+                  </div>
+                  <p className="text-xs text-slate-600 leading-relaxed font-semibold">
+                    {step}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+        </div>
+
+        {/* Action Buttons footer */}
+        <div className="p-5 md:p-6 bg-slate-50/50 border-t border-slate-100 flex items-center justify-end gap-3">
+          <button
+            onClick={() => navigate('/dashboard/chat')}
+            className="inline-flex items-center justify-center gap-3 py-3 px-5 bg-primary hover:bg-primary-hover text-white font-bold text-sm rounded-xl shadow-md shadow-primary/15 transition-all hover:shadow-primary/25 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
+          >
+            <MessageSquare className="w-4 h-4 shrink-0" />
+            <span className="flex flex-col items-start text-left">
+              <span className="text-sm font-extrabold leading-tight">Chat with AI about this report</span>
+              <span className="text-[10px] font-semibold text-white/70 leading-tight mt-0.5">Ask deep questions — your chat stays private</span>
+            </span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  );
+};
+
+export default ReportDetails;
